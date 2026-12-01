@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة رحلة البحث عن وظيفة</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0f0f11;--line:#222226;--tx:#f5f5f7;--mut:#8b8b94;--acc:#8ab4ff;--ok:#7ee0a1;--warn:#ffb86b;--bad:#ff7a7a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;line-height:1.6;padding:max(20px,env(safe-area-inset-top,0px)) 16px max(40px,env(safe-area-inset-bottom,0px))}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin-bottom:26px}
+.top b{color:var(--tx);font-size:16px}
+.hero{font-size:clamp(26px,5vw,44px);font-weight:700;line-height:1.45;margin-bottom:8px;max-width:20em}
+.hero em{font-style:normal;color:var(--acc)}
+.sub{color:var(--mut);margin-bottom:28px;font-size:15px}
+.demo{background:#1a1408;border:1px solid #4a3512;color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.demo button{background:none;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h2{font-size:15px;font-weight:600;color:var(--mut);margin-bottom:16px}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:span 12}.c4{grid-column:span 4}
+@media(max-width:760px){.c7,.c5,.c4{grid-column:span 12}}
+.kpi{font-size:34px;font-weight:700}.kpi small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.row{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:10px;margin-bottom:12px;font-size:14px}
+.row .tr{height:14px;background:#1b1b1f;border-radius:8px;overflow:hidden}
+.row .fl{height:100%;border-radius:8px;transition:width .6s}
+.row .n{text-align:left;font-weight:700}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.heat div{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:15px;border:1px solid var(--line)}
+.heat span{display:block;text-align:center;font-size:11.5px;color:var(--mut);margin-top:4px}
+.note{margin-top:14px;font-size:13.5px;color:var(--mut)}
+form{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr auto;gap:8px;margin-bottom:16px}
+@media(max-width:760px){form{grid-template-columns:1fr 1fr}form button{grid-column:span 2}}
+input,select{background:#17171a;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:11px;font:inherit;font-size:15px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{background:var(--acc);color:#000;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.g{background:#17171a;color:var(--tx);border:1px solid var(--line)}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:1fr auto auto auto;gap:12px;align-items:center;padding:12px 14px;background:#141417;border-radius:12px}
+.it b{display:block}.it small{color:var(--mut)}
+.chip{border:0;border-radius:20px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;color:#000;cursor:pointer}
+.x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer}
+.d{color:var(--mut);font-size:13px}
+@media(max-width:760px){.it{grid-template-columns:1fr auto auto}.it .d{display:none}}
+.bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>لوحة رحلة البحث عن وظيفة</b><span id="today"></span></div>
+  <div class="hero" id="hero"></div>
+  <p class="sub" id="sub"></p>
+  <div class="demo" id="demo" hidden><span>هذه بيانات تجريبية لتجربة اللوحة. احذفها وأضف طلباتك الحقيقية.</span><button id="clr">حذف البيانات التجريبية</button></div>
+
+  <div class="grid">
+    <div class="card c4"><div class="kpi" id="k1"></div></div>
+    <div class="card c4"><div class="kpi" id="k2"></div></div>
+    <div class="card c4"><div class="kpi" id="k3"></div></div>
+
+    <div class="card c7"><h2>من التقديم إلى القبول</h2><div id="funnel"></div></div>
+    <div class="card c5"><h2>نسبة الرد حسب مصدر التقديم</h2><div id="src"></div></div>
+
+    <div class="card c12"><h2>عدد الطلبات حسب يوم التقديم</h2><div class="heat" id="heat"></div><p class="note" id="daynote"></p></div>
+
+    <div class="card c12"><h2>طلباتي</h2>
+      <form id="f">
+        <input id="co" placeholder="اسم الشركة" required>
+        <input id="ro" placeholder="المسمى الوظيفي">
+        <select id="sr"></select>
+        <select id="st"></select>
+        <button class="btn" type="submit">إضافة</button>
+      </form>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SRC=["لينكدين","بيت.كوم","سيراس","إيميل مباشر","موقع الشركة"];
+const ST=[{k:"applied",n:"بدون رد",c:"#6b6b75"},{k:"replied",n:"ردّوا",c:"#8ab4ff"},{k:"interview",n:"مقابلة",c:"#ffb86b"},{k:"offer",n:"قبول",c:"#7ee0a1"},{k:"rejected",n:"رفض",c:"#ff7a7a"}];
+const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const fmt=d=>new Date(d).toLocaleDateString("ar-SA",{day:"numeric",month:"short"});
+
+function seed(){
+  const map={a:"applied",r:"rejected",p:"replied",i:"interview",o:"offer"};
+  const pat="aarapaaraiaaraaparaaiaaraopaaar";
+  return [...pat].map((ch,i)=>({co:"شركة "+(i+1),ro:i%2?"محلل بيانات":"دعم فني",
+    src:ch==="a"?SRC[(i*3)%5]:SRC[(i%2)?0:3],st:map[ch],
+    d:new Date(Date.now()-(i*2+i%3)*864e5).toISOString().slice(0,10),demo:true}));
+}
+let jobs=[];
+try{jobs=JSON.parse(localStorage.getItem("jobs2")||"null")||[]}catch(e){jobs=[]}
+if(!jobs.length)jobs=seed();
+const store=()=>{try{localStorage.setItem("jobs2",JSON.stringify(jobs))}catch(e){}};
+
+$("#sr").innerHTML=SRC.map(s=>`<option>${s}</option>`).join("");
+$("#st").innerHTML=ST.map(s=>`<option value="${s.k}">${s.n}</option>`).join("");
+$("#today").textContent=new Date().toLocaleDateString("ar-SA",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+$("#f").onsubmit=e=>{e.preventDefault();
+  if(jobs.every(j=>j.demo)&&jobs.length)jobs=[];
+  jobs.unshift({co:$("#co").value.trim(),ro:$("#ro").value.trim(),src:$("#sr").value,st:$("#st").value,d:new Date().toISOString().slice(0,10)});
+  store();$("#co").value=$("#ro").value="";render()};
+$("#clr").onclick=()=>{jobs=[];store();render()};
+function render(){
+  const t=jobs.length,cnt=k=>jobs.filter(j=>j.st===k).length;
+  const responded=t-cnt("applied"),ints=cnt("interview")+cnt("offer"),offers=cnt("offer");
+  $("#demo").hidden=!jobs.some(j=>j.demo);
+
+  // per source
+  const bySrc=SRC.map(s=>{const a=jobs.filter(j=>j.src===s);return{s,n:a.length,r:a.filter(j=>j.st!=="applied").length}}).filter(x=>x.n);
+  const best=bySrc.filter(x=>x.n>=3).sort((a,b)=>pct(b.r,b.n)-pct(a.r,a.n))[0];
+  // per weekday
+  const wd=DAYS.map((_,i)=>jobs.filter(j=>new Date(j.d).getDay()===i).length);
+  const wdR=DAYS.map((_,i)=>{const a=jobs.filter(j=>new Date(j.d).getDay()===i);return{n:a.length,r:a.filter(j=>j.st!=="applied").length}});
+  const bd=wdR.map((x,i)=>({...x,i})).filter(x=>x.n>=3).sort((a,b)=>pct(b.r,b.n)-pct(a.r,a.n))[0];
+
+  $("#hero").innerHTML=t?`قدّمت على <em>${t}</em> وظيفة، وردّ عليك <em>${responded}</em> (${pct(responded,t)}%).`:"أضف أول طلب تقديم لتبدأ التحليل.";
+  $("#sub").textContent=best?`أقوى مصدر عندك هو ${best.s} بنسبة رد ${pct(best.r,best.n)}%.`+(bd?` وأفضل يوم للتقديم هو ${DAYS[bd.i]}.`:""):(t?"أضف 3 طلبات على الأقل من نفس المصدر لتظهر لك المقارنة.":"");
+
+  const k=(v,l)=>`${v}<small>${l}</small>`;
+  $("#k1").innerHTML=k(t,"إجمالي الطلبات");
+  $("#k2").innerHTML=k(pct(responded,t)+"%","نسبة الردود");
+  $("#k3").innerHTML=k(ints,"مقابلات");
+
+  const fun=[["قدّمت",t,"#8ab4ff"],["ردّوا",responded,"#8ab4ff"],["مقابلة",ints,"#ffb86b"],["قبول",offers,"#7ee0a1"]];
+  $("#funnel").innerHTML=fun.map(([l,v,c])=>`<div class="row"><span>${l}</span><div class="tr"><div class="fl" style="width:${pct(v,t)}%;background:${c}"></div></div><span class="n">${v}</span></div>`).join("");
+
+  $("#src").innerHTML=bySrc.length?bySrc.map(x=>`<div class="row"><span>${x.s}</span><div class="tr"><div class="fl" style="width:${pct(x.r,x.n)}%;background:#8ab4ff"></div></div><span class="n">${pct(x.r,x.n)}%</span></div>`).join("")+`<p class="note">النسبة = الردود ÷ الطلبات في كل مصدر.</p>`:'<p class="note">لا توجد بيانات بعد.</p>';
+
+  const mx=Math.max(1,...wd);
+  $("#heat").innerHTML=DAYS.map((d,i)=>`<div><div style="background:rgba(138,180,255,${wd[i]?.15+.75*wd[i]/mx:0})">${wd[i]}</div><span>${d}</span></div>`).join("");
+  $("#heat").innerHTML=DAYS.map((d,i)=>`<section><div style="aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-weight:700;border:1px solid var(--line);background:rgba(138,180,255,${wd[i]?(.15+.75*wd[i]/mx).toFixed(2):0})">${wd[i]}</div><span>${d}</span></section>`).join("");
+  $("#daynote").textContent=bd?`أعلى نسبة رد: التقديم يوم ${DAYS[bd.i]} (${pct(bd.r,bd.n)}% من ${bd.n} طلبات).`:"تحتاج 3 طلبات على الأقل في اليوم نفسه لتظهر المقارنة.";
+
+  $("#list").innerHTML=jobs.length?jobs.map((j,i)=>{const s=ST.find(x=>x.k===j.st);
+    return `<div class="it"><div><b>${esc(j.co)}</b><small>${esc(j.ro||"بدون مسمى")} • ${esc(j.src)}</small></div><span class="d">${fmt(j.d)}</span><button class="chip" style="background:${s.c}" data-c="${i}">${s.n}</button><button class="x" data-x="${i}" aria-label="حذف">×</button></div>`}).join(""):'<p class="note">لا توجد طلبات بعد.</p>';
+  document.querySelectorAll("[data-c]").forEach(e=>e.onclick=()=>{const j=jobs[e.dataset.c];j.st=ST[(ST.findIndex(s=>s.k===j.st)+1)%ST.length].k;store();render()});
+  document.querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>{jobs.splice(e.dataset.x,1);store();render()});
+}
+render();
+</script>
+</body>
+</html>
